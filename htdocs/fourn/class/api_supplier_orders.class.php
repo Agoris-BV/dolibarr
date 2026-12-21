@@ -84,7 +84,7 @@ class SupplierOrders extends DolibarrApi
 			throw new RestException(404, 'Supplier order not found');
 		}
 
-		if (!DolibarrApi::_checkAccessToResource('fournisseur', $this->order->id, 'commande_fournisseur', 'commande')) {
+		if (!DolibarrApi::_checkAccessToResource('fournisseur', $this->order->id, 'commande_fournisseur', 'commande') && $id > 0) {
 			throw new RestException(403, 'Access not allowed for login '.DolibarrApiAccess::$user->login);
 		}
 
@@ -241,7 +241,12 @@ class SupplierOrders extends DolibarrApi
 				$i++;
 			}
 		} else {
-			throw new RestException(503, 'Error when retrieve supplier order list : '.$this->db->lasterror());
+			$errorcol = $this->checkSortFieldColumnsAgainstDb($sortfield, array('t' => 'commande_fournisseur', 'ef' => 'commande_fournisseur_extrafields'));
+			if ($errorcol !== '') {
+				throw new RestException(400, 'Error when validating parameter sortfield -> '.$errorcol);
+			}
+			dol_syslog(__METHOD__.' SQL error when retrieving supplier order list: '.$this->db->lasterror(), LOG_ERR);
+			throw new RestException(503, 'Error when retrieve supplier order list');
 		}
 
 		//if $pagination_data is true the response will contain element data with all values and element pagination with pagination data(total,page,limit)
@@ -735,6 +740,7 @@ class SupplierOrders extends DolibarrApi
 	 *
 	 * @url	POST {id}/contact/{contactid}/{type}/{source}
 	 *
+	 * @throws RestException 400
 	 * @throws RestException 401
 	 * @throws RestException 404
 	 */
@@ -760,7 +766,7 @@ class SupplierOrders extends DolibarrApi
 		}
 
 		if ($result == 0) {
-			throw new RestException(304, 'contact already added');
+			throw new RestException(400, 'Contact already linked to the order, or type/source not valid for a supplier order');
 		}
 
 		return array(
