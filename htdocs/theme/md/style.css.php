@@ -5641,6 +5641,16 @@ ul.noborder li:nth-child(even):not(.liste_titre) {
 	padding-left: 0px;
 	padding-bottom: 12px;
 }
+/* Empty box used as drop zone to drag&drop widgets (div id boxto_A or boxto_B): we collapse it when not alone into its column, to avoid blank space at bottom of page.
+   It keeps its height only when it is the single content of the column, so an empty column still offers a zone where to drop a widget. */
+div.boxdropzone:not(:only-child) {
+	min-height: 0;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	font-size: 0;
+	line-height: 0;
+}
 .boxstats, .boxstats130 {
 	display: inline-block;
 	margin: 8px;
@@ -9588,6 +9598,12 @@ div.clipboardCPValue.hidewithsize {
 	border-radius: 10px;
 	aspect-ratio: 0.6;
 	box-shadow: 0 0 5px #bbb;
+}
+@media only screen and (max-width: 570px)
+{
+	#virtualcard-iframe {
+		min-width: 130px;
+	}
 }
 .nopointervent {
 	pointer-events: none;
